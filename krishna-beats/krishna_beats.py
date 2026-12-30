@@ -479,7 +479,7 @@ def ffmpeg_exe():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--render'); ap.add_argument('--part', default='0/1'); ap.add_argument('--still')
+    ap.add_argument('--render', default='krishna_video.mp4'); ap.add_argument('--part', default='0/1'); ap.add_argument('--still')
     a = ap.parse_args()
     init()
     if a.still:

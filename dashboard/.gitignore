@@ -1,0 +1,7 @@
+.venvs/
+uploads/
+renders/
+logs/
+vendor/node_modules/
+__pycache__/
+*.pyc

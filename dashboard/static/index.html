@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Centralized local Windows studio for running, personalizing, and batch-rendering Creative Code Reels animations.">
+  <title>Creative Code Reels Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <h1 class="brand-title">Creative Code Reels Studio</h1>
+        <span class="brand-sub">Local Windows GPU runner, personal asset manager and MP4 render queue</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item"><strong id="stat-total" class="num">20</strong><span>animations</span></div>
+        <div class="stat-item"><strong id="stat-running" class="num">0</strong><span>running live</span></div>
+        <div class="stat-item"><strong id="stat-queued" class="num">0</strong><span>in render queue</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Filters and batch actions">
+    <div class="filter-tabs" role="group" aria-label="Category filter">
+      <button type="button" class="tab-btn" data-filter="all" aria-pressed="true">All (20)</button>
+      <button type="button" class="tab-btn" data-filter="python" aria-pressed="false">Python &amp; OpenGL</button>
+      <button type="button" class="tab-btn" data-filter="vite" aria-pressed="false">React &amp; Vite</button>
+      <button type="button" class="tab-btn" data-filter="web" aria-pressed="false">Three.js &amp; Canvas</button>
+      <button type="button" class="tab-btn" data-filter="personal" aria-pressed="false">Personal Photo / Music</button>
+      <button type="button" class="tab-btn" data-filter="running" aria-pressed="false">Running Now</button>
+    </div>
+
+    <div class="toolbar-right">
+      <input type="search" id="search-box" class="search-input" placeholder="Search animations or tech..." aria-label="Search animations">
+      <select id="render-quality" class="select-input" aria-label="Render quality">
+        <option value="high">Full quality (1080p)</option>
+        <option value="draft">Fast draft (720p)</option>
+      </select>
+      <label class="toggle-label" title="Uses a built-in sample portrait if a required photo has not been uploaded yet, without modifying your files">
+        <input type="checkbox" id="use-fallback" checked>
+        <span>Sample fallback if photo missing</span>
+      </label>
+      <button type="button" id="queue-selected-btn" class="btn btn-primary" disabled>
+        <span>Queue selected</span> (<span id="selected-count" class="num">0</span>)
+      </button>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <section aria-label="Animation catalog">
+      <div id="catalog-container">
+        <div class="skeleton-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </div>
+      <noscript>
+        <div class="state-box">Enable JavaScript in your browser to control animations, upload personal assets, and monitor the render queue.</div>
+      </noscript>
+    </section>
+
+    <aside class="queue-panel" aria-label="Render queue">
+      <div class="panel-header">
+        <h2 class="panel-title">Render queue</h2>
+        <button type="button" id="clear-queue-btn" class="btn btn-sm">Clear finished</button>
+      </div>
+      <div id="queue-container" class="queue-list">
+        <div class="state-box">No renders queued yet. Click Render on any card or select multiple animations to batch process safely on GPU.</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Live Stage / Video Player Modal -->
+  <div id="stage-modal" class="overlay-backdrop" hidden>
+    <div class="modal-shell" role="dialog" aria-modal="true" aria-labelledby="stage-title">
+      <div class="modal-header">
+        <h2 id="stage-title">Live preview</h2>
+        <div class="job-actions">
+          <a id="stage-ext-link" class="btn btn-sm" href="#" target="_blank" rel="noopener">Open in tab</a>
+          <button type="button" id="stage-logs-btn" class="btn btn-sm">Logs</button>
+          <button type="button" id="stage-stop-btn" class="btn btn-sm btn-danger">Stop</button>
+          <button type="button" id="stage-close-btn" class="btn btn-sm">Close</button>
+        </div>
+      </div>
+      <div id="stage-content" class="stage-frame-wrap"></div>
+    </div>
+  </div>
+
+  <!-- Personal Assets Upload Modal -->
+  <div id="assets-modal" class="overlay-backdrop" hidden>
+    <div class="modal-shell narrow" role="dialog" aria-modal="true" aria-labelledby="assets-title">
+      <div class="modal-header">
+        <h2 id="assets-title">Personal photos &amp; audio</h2>
+        <button type="button" id="assets-close-btn" class="btn btn-sm">Close</button>
+      </div>
+      <div id="assets-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Logs & Error Inspector Modal -->
+  <div id="logs-modal" class="overlay-backdrop" hidden>
+    <div class="modal-shell narrow" role="dialog" aria-modal="true" aria-labelledby="logs-title">
+      <div class="modal-header">
+        <h2 id="logs-title">Process &amp; render logs</h2>
+        <div class="job-actions">
+          <button type="button" id="logs-refresh-btn" class="btn btn-sm">Refresh</button>
+          <button type="button" id="logs-copy-btn" class="btn btn-sm">Copy</button>
+          <button type="button" id="logs-close-btn" class="btn btn-sm">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre id="logs-pre" class="log-pre">No logs captured yet.</pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-banner" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

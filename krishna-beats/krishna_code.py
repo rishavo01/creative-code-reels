@@ -553,9 +553,23 @@ def render_margins(img, t):
     return img
 
 
+def _put_text_f32(img, text, org, font, scale, col, thickness=1):
+    """OpenCV 5+ requires CV_8U for anti-aliased putText; blend via a small uint8 ROI mask."""
+    (tw, th), base = cv2.getTextSize(text, font, scale, thickness)
+    x0 = max(0, org[0] - 4); y0 = max(0, org[1] - th - 6)
+    x1 = min(img.shape[1], org[0] + tw + 8); y1 = min(img.shape[0], org[1] + base + 6)
+    if x1 <= x0 or y1 <= y0: return img
+    m = np.zeros((y1 - y0, x1 - x0), np.uint8)
+    cv2.putText(m, text, (org[0] - x0, org[1] - y0), font, scale, 255, thickness, cv2.LINE_AA)
+    a = (m.astype(F32) / 255.0)[..., None]
+    sl = img[y0:y1, x0:x1]
+    sl[:] = sl * (1.0 - a) + np.array(col, F32) * a
+    return img
+
+
 def render_titles(img, t):
-    if t > 0.05: cv2.putText(img, 'krishna  -  python3', (140, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (0.55, 0.52, 0.5), 1, cv2.LINE_AA)
-    if t > 2.75: cv2.putText(img, 'dharma.py', (140, BAND_Y1 + 80), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (0.55, 0.52, 0.5), 1, cv2.LINE_AA)
+    if t > 0.05: _put_text_f32(img, 'krishna  -  python3', (140, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (0.55, 0.52, 0.5), 1)
+    if t > 2.75: _put_text_f32(img, 'dharma.py', (140, BAND_Y1 + 80), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (0.55, 0.52, 0.5), 1)
     return img
 
 
@@ -595,7 +609,7 @@ def frame(t):
     img = render_titles(img, t)
     # handle
     if t > 3.0:
-        cv2.putText(img, '@arpita_techai', (W // 2 - 95, 1845), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0.45, 0.45, 0.45), 1, cv2.LINE_AA)
+        _put_text_f32(img, '@arpita_techai', (W // 2 - 95, 1845), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0.45, 0.45, 0.45), 1)
     # bloom
     b = cv2.resize(np.maximum(img - 0.7, 0), (W // 4, H // 4), interpolation=cv2.INTER_AREA)
     img = img + cv2.resize(cv2.GaussianBlur(b, (0, 0), 3) * 0.6 + cv2.GaussianBlur(b, (0, 0), 10) * 0.4, (W, H))
@@ -617,7 +631,7 @@ def ffmpeg_exe():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--render'); ap.add_argument('--part', default='0/1'); ap.add_argument('--still')
+    ap.add_argument('--render', default='krishna_code.mp4'); ap.add_argument('--part', default='0/1'); ap.add_argument('--still')
     a = ap.parse_args()
     init()
     if a.still:
