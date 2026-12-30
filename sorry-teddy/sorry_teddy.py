@@ -15,15 +15,11 @@ CW, CH = 9, 18                      # one text cell
 COLS, ROWS = W // CW, H // CH
 FPS = 60
 
-SORRY = ["I'm sorry", "maaf kar do", "Sorry yaar", "lo siento", "je suis désolé", "es tut mir leid",
-         "mi dispiace", "desculpa", "прости меня", "przepraszam", "özür dilerim", "maafkan aku",
-         "patawad", "xin lỗi", "kshama karo", "mannichidu", "kshamisu", "amake khoma koro",
-         "mala maaf kar", "mane maaf karje", "mainu maaf kar de", "aroha mai", "anteeksi", "förlåt",
-         "undskyld", "signome", "slicha", "ana asif", "pardon", "het spijt me", "@arpita_techai"]
+SORRY = ["I'm sorry", "माफ गर्नुहोस्"]
 
 PURPLE, LAVENDER, CREAM = (122, 76, 194), (217, 196, 255), (255, 242, 226)
 FUR, FUR_LIGHT, FUR_DARK = (168, 111, 69), (224, 173, 124), (90, 53, 32)
-MUZZLE, NOSE, PINK = (242, 214, 179), (42, 22, 12), (246, 150, 220)
+MUZZLE, NOSE = (242, 214, 179), (42, 22, 12)
 
 
 def ease(x):
@@ -38,7 +34,10 @@ def build_rows(font):
         line = ""
         while len(line) < 400:
             line += random.choice(SORRY) + " · "
-        rows.append((font.render(line, True, (255, 255, 255)), random.uniform(0, 600), random.choice([-1, 1]) * random.uniform(8, 18)))
+        words = font.render(line, True, (255, 255, 255))
+        if words.get_height() > CH:
+            words = pygame.transform.smoothscale(words, (words.get_width(), CH))
+        rows.append((words, random.uniform(0, 600), random.choice([-1, 1]) * random.uniform(8, 18)))
     return rows
 
 
@@ -50,24 +49,12 @@ def text_layer(rows, t):
 
 
 # ---------- shapes ----------
-def heart_points(cx, cy, s):
-    pts = []
-    for i in range(80):
-        a = i / 80 * 2 * math.pi
-        x = 16 * math.sin(a) ** 3
-        y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
-        pts.append((cx + x * s, cy - y * s))
-    return pts
-
-
-def draw_envelope(surf, t):
+def draw_envelope(surf):
     x, y, w, h = 120, 230, 660, 430
     pygame.draw.rect(surf, PURPLE, (x, y, w, h))
     pygame.draw.rect(surf, LAVENDER, (x, y, w, h), 14)
     pygame.draw.lines(surf, LAVENDER, False, [(x, y), (x + w / 2, y + h * 0.55), (x + w, y)], 12)
     pygame.draw.lines(surf, LAVENDER, False, [(x, y + h), (x + w / 2, y + h * 0.45), (x + w, y + h)], 12)
-    pulse = 1 + 0.15 * max(math.exp(-((t - 2.8) / 0.12) ** 2), math.exp(-((t - 3.25) / 0.12) ** 2))
-    pygame.draw.polygon(surf, (225, 168, 255), heart_points(x + w / 2, y + h * 0.55, 2.4 * pulse))
     big = pygame.font.Font(None, 170)
     dark = big.render("FOR YOU", True, (10, 4, 20)); label = big.render("FOR YOU", True, CREAM)
     box = label.get_rect(center=(x + w / 2, y + h - 85))
@@ -77,9 +64,8 @@ def draw_envelope(surf, t):
     surf.blit(label, box)
 
 
-def draw_teddy(surf, t):
+def draw_teddy(surf):
     cx, cy = 450, 300                   # centre of the head
-    beat = 1 + 0.06 * math.exp(-((t % 1.15) / 0.07) ** 2) + 0.04 * math.exp(-(((t % 1.15) - 0.22) / 0.07) ** 2)
     for sx in (-1, 1):                  # feet, ears
         pygame.draw.ellipse(surf, FUR, (cx + sx * 80 - 65, cy + 330, 130, 85))
         pygame.draw.circle(surf, FUR, (cx + sx * 105, cy - 100), 58)
@@ -92,10 +78,9 @@ def draw_teddy(surf, t):
     for sx in (-1, 1):                  # eyes
         pygame.draw.ellipse(surf, NOSE, (cx + sx * 58 - 26, cy - 56, 52, 64))
         pygame.draw.circle(surf, (255, 255, 255), (cx + sx * 58 - 8, cy - 40), 10)
-    pygame.draw.polygon(surf, PINK, heart_points(cx, cy + 250, 11.5 * beat))   # the heart
-    for sx in (-1, 1):                  # paws on the heart
-        pygame.draw.circle(surf, FUR, (cx + sx * 185, cy + 250), 44)
-        pygame.draw.circle(surf, MUZZLE, (cx + sx * 185, cy + 253), 22)
+    for sx in (-1, 1):                  # paws
+        pygame.draw.circle(surf, FUR, (cx + sx * 135, cy + 200), 44)
+        pygame.draw.circle(surf, MUZZLE, (cx + sx * 135, cy + 203), 22)
 
 
 # ---------- rows sliding out / in like a thread ----------
@@ -140,19 +125,18 @@ def main():
     pygame.init()
     screen = pygame.display.set_mode((W, H))
     pygame.display.set_caption("For You")
-    font = pygame.font.SysFont("consolas,dejavusansmono,couriernew", 14, bold=True)
+    font = pygame.font.SysFont("nirmalaui,notosansdevanagari,mangal", 15, bold=True)
+    font.set_script("Deva")
     glyph_font = pygame.font.SysFont("consolas,dejavusansmono,couriernew", 17, bold=True)
-    gold_font = pygame.font.SysFont("consolas,dejavusansmono,couriernew", 26, bold=True)
+    credit = glyph_font.render("Made by Rishav", True, LAVENDER)
     rows = build_rows(font)
     clock, t0 = pygame.time.Clock(), pygame.time.get_ticks()
-    glow = []                            # (phrase, x, y, born)
-
     while True:
         for e in pygame.event.get():
             if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
                 pygame.quit(); sys.exit()
             if e.type == pygame.KEYDOWN and e.key == pygame.K_r:
-                t0, glow = pygame.time.get_ticks(), []
+                t0 = pygame.time.get_ticks()
             if e.type == pygame.KEYDOWN and e.key == pygame.K_s:
                 pygame.image.save(screen, "sorry_teddy.png")
         t = (pygame.time.get_ticks() - t0) / 1000
@@ -160,11 +144,11 @@ def main():
         # 1) the scene in colour
         scene = pygame.Surface((W, H))
         if t < 6.2:
-            draw_envelope(scene, t)
+            draw_envelope(scene)
             if t > 4.0:
                 scene = slide_rows(scene, t, 4.0, True)
         else:
-            draw_teddy(scene, t)
+            draw_teddy(scene)
             scene = slide_rows(scene, t, 6.2, False)
 
         # envelope types itself in, row by row
@@ -179,20 +163,7 @@ def main():
             pygame.draw.rect(frame, (0, 0, 0), (c * CW, r * CH, CW, CH))
             frame.blit(glyph_font.render(ch, True, LAVENDER), (c * CW, r * CH - 1))
 
-        # 4) once the teddy is knitted, sorrys light up inside the heart
-        if t > 8.5 and (not glow or t - glow[-1][3] > 1.0):
-            a = random.uniform(0, 2 * math.pi); rr = random.uniform(0, 70)
-            glow.append((random.choice(SORRY[:-1]), 450 + math.cos(a) * rr * 1.6, 520 + math.sin(a) * rr, t))
-        for phrase, x, y, born in glow[-4:]:
-            k = t - born
-            if k > 0.9: continue
-            on = 0 if 0.1 < k < 0.2 else 1           # blink
-            img = gold_font.render(phrase, True, (255, 214, 140))
-            box = img.get_rect(center=(x, y - 20 * ease(k / 0.3)))
-            if on:
-                pygame.draw.rect(frame, (16, 8, 26), box.inflate(24, 12), border_radius=12)
-                frame.blit(img, box)
-
+        frame.blit(credit, credit.get_rect(bottomright=(W - 20, H - 20)))
         screen.blit(frame, (0, 0))
         pygame.display.flip()
         clock.tick(FPS)
