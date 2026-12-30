@@ -6,7 +6,7 @@ import TypographyFlower from './TypographyFlower'
 import ReflectiveFloor from './ReflectiveFloor'
 import ParticleSystem from './ParticleSystem'
 import CameraController from './CameraController'
-import { createGrowthTimeline } from '../animations/growthTimeline'
+import { createGrowthTimeline, DURATION } from '../animations/growthTimeline'
 import { STEM } from '../utils/petalCoordinates'
 
 function Lighting() {
@@ -20,7 +20,7 @@ function Lighting() {
   )
 }
 
-export default function Experience({ atlas, flower, playId }) {
+export default function Experience({ atlas, flower, playId, onPhrase }) {
   const [free, setFree] = useState(false)
   const uniforms = useMemo(
     () => ({
@@ -36,6 +36,13 @@ export default function Experience({ atlas, flower, playId }) {
   useLayoutEffect(() => {
     setFree(false)
     const tl = createGrowthTimeline(uniforms, cam, { onComplete: () => setFree(true) })
+    const introDuration = 3
+    const remaining = atlas.entries.length - 2
+    onPhrase(0)
+    tl.call(onPhrase, [1], introDuration / 2)
+    for (let i = 0; i <= remaining; i++) {
+      tl.call(onPhrase, [i + 2], introDuration + i * (DURATION - introDuration) / remaining)
+    }
     // dev helpers: ?seek=12 jumps into the growth, &pause freezes it there
     const q = new URLSearchParams(window.location.search)
     const seek = Number(q.get('seek'))
@@ -44,7 +51,7 @@ export default function Experience({ atlas, flower, playId }) {
       if (q.has('pause')) tl.pause()
     }
     return () => tl.kill()
-  }, [uniforms, cam, playId])
+  }, [uniforms, cam, playId, atlas, onPhrase])
 
   useFrame((_, dt) => {
     uniforms.uTime.value += Math.min(dt, 0.05)
