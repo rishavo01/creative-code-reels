@@ -20,7 +20,7 @@ function Lighting() {
   )
 }
 
-export default function Experience({ atlas, flower, playId, onPhrase }) {
+export default function Experience({ atlas, flower, playId, onPhrase, captionCount }) {
   const [free, setFree] = useState(false)
   const uniforms = useMemo(
     () => ({
@@ -36,22 +36,26 @@ export default function Experience({ atlas, flower, playId, onPhrase }) {
   useLayoutEffect(() => {
     setFree(false)
     const tl = createGrowthTimeline(uniforms, cam, { onComplete: () => setFree(true) })
-    const introDuration = 3
-    const remaining = atlas.entries.length - 2
+    const openingDuration = 1.5
+    const openingCount = 4
+    const remaining = captionCount - openingCount
     onPhrase(0)
-    tl.call(onPhrase, [1], introDuration / 2)
+    for (let i = 1; i < openingCount; i++) {
+      tl.call(onPhrase, [i], i * openingDuration)
+    }
+    const start = openingCount * openingDuration
     for (let i = 0; i <= remaining; i++) {
-      tl.call(onPhrase, [i + 2], introDuration + i * (DURATION - introDuration) / remaining)
+      tl.call(onPhrase, [i + openingCount], start + i * (DURATION - start) / remaining)
     }
     // dev helpers: ?seek=12 jumps into the growth, &pause freezes it there
     const q = new URLSearchParams(window.location.search)
     const seek = Number(q.get('seek'))
     if (seek && playId === 0) {
-      tl.seek(seek)
+      tl.seek(seek, false)
       if (q.has('pause')) tl.pause()
     }
     return () => tl.kill()
-  }, [uniforms, cam, playId, atlas, onPhrase])
+  }, [uniforms, cam, playId, captionCount, onPhrase])
 
   useFrame((_, dt) => {
     uniforms.uTime.value += Math.min(dt, 0.05)

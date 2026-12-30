@@ -1,8 +1,18 @@
 html, body, #root { margin: 0; height: 100%; background: #050205; overflow: hidden; }
 canvas { display: block; touch-action: none; }
+.credit {
+  position: absolute;
+  bottom: 1.25rem;
+  right: 1.5rem;
+  color: #ffe1ec;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-shadow: 0 2px 8px #070306;
+  pointer-events: none;
+}
 .apology {
   position: absolute;
-  inset: auto 4% 6%;
+  inset: auto 4% max(4rem, 6%);
   text-align: center;
   font-size: clamp(1.35rem, 5vw, 3.5rem);
   font-weight: 600;
