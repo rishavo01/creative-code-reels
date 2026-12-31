@@ -22,9 +22,9 @@ export default function CameraController({ cam, uniforms, free }) {
   useFrame(() => {
     if (free) return
     if (view) Object.assign(cam, { radius: view[0], az: view[1], el: view[2], ty: view[3], follow: 0 })
-    // follow the bud as the stem lifts it; keep the whole sculpture in frame on any aspect
+    // follow the bud as the stem lifts it; keep regal headroom for the title on any aspect
     curve.getPoint(uniforms.uGrow.value, tmp)
-    tmp.y += 0.3 + 0.5 * uniforms.uBudScale.value
+    tmp.y += 0.35 + (cam.headLift ?? 0.5) * uniforms.uBudScale.value
     const fixed = new THREE.Vector3(0, cam.ty, 0)
     target.current.copy(fixed).lerp(tmp, cam.follow)
     const aspect = size.width / size.height

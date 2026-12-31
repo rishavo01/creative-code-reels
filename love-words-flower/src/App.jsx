@@ -10,29 +10,29 @@ import Experience from './components/Experience'
 const TOTAL_LANGS = languages.length
 
 function getPhaseLabel(t) {
-  if (t < 4.8) return 'Gathering Bud'
+  if (t < 4.5) return 'Gathering Bud'
   if (t < 10.0) return 'Rising Stem'
-  if (t < 16.0) return 'Outer Petals'
+  if (t < 16.3) return 'Spiral Unfolding'
   if (t < 23.0) return 'Inner Bloom'
-  if (t < 27.4) return 'Full Blossom'
+  if (t < 27.3) return 'Full Blossom'
   return 'In Full Bloom'
 }
 
 function getStageAtTime(t) {
-  if (t < 2.4) {
+  if (t < 2.25) {
     return { kind: 'intro-hero', key: 'intro-0', langIndex: -1 }
   }
-  if (t < 4.4) {
+  if (t < 4.45) {
     return { kind: 'intro-count', key: 'intro-1', langIndex: -1 }
   }
-  if (t < 5.65) {
+  if (t < 5.7) {
     // Let #01 Nepali ("माफ गर्नुहोस्") linger gently before cascading through #02..#101
     return { kind: 'lang', key: 'lang-0', langIndex: 0, heroLang: true }
   }
-  if (t < 27.4) {
-    const span = 27.4 - 5.65
+  if (t < 27.3) {
+    const span = 27.3 - 5.7
     const restCount = TOTAL_LANGS - 1
-    const idx = 1 + Math.min(restCount - 1, Math.max(0, Math.floor(((t - 5.65) / span) * restCount)))
+    const idx = 1 + Math.min(restCount - 1, Math.max(0, Math.floor(((t - 5.7) / span) * restCount)))
     return { kind: 'lang', key: `lang-${idx}`, langIndex: idx, heroLang: false }
   }
   return { kind: 'finale', key: 'finale', langIndex: TOTAL_LANGS - 1 }
@@ -40,6 +40,63 @@ function getStageAtTime(t) {
 
 function padIndex(n) {
   return String(n).padStart(2, '0')
+}
+
+function AnimatedWord({ text, className = '', baseDelay = 0 }) {
+  return (
+    <span className={`anim-word ${className}`} aria-label={text}>
+      {Array.from(text).map((ch, i) => (
+        <span
+          key={i}
+          className="anim-char"
+          style={{ '--d': `${(baseDelay + i * 0.042).toFixed(3)}s` }}
+          aria-hidden="true"
+        >
+          {ch === ' ' ? '\u00A0' : ch}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function FiligreeEyebrow({ text }) {
+  return (
+    <div className="ornament-eyebrow">
+      <svg className="filigree-wing is-left" viewBox="0 0 68 12" fill="none" aria-hidden="true">
+        <path
+          d="M2 6h46c6 0 10-4 15-4 2.8 0 4.2 1.8 3.2 3.8-.9 1.8-3.5 2.2-5.2.7"
+          stroke="url(#wingGradL)"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+        <defs>
+          <linearGradient id="wingGradL" x1="0" y1="6" x2="68" y2="6" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#f5d6b4" stopOpacity="0" />
+            <stop offset="65%" stopColor="#ffc8da" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#f5d6b4" stopOpacity="0.95" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <span className="ornament-star" aria-hidden="true">✦</span>
+      <span className="eyebrow-copy">{text}</span>
+      <span className="ornament-star" aria-hidden="true">✦</span>
+      <svg className="filigree-wing is-right" viewBox="0 0 68 12" fill="none" aria-hidden="true">
+        <path
+          d="M66 6H20C14 6 10 2 5 2 2.2 2 .8 3.8 1.8 5.8c.9 1.8 3.5 2.2 5.2.7"
+          stroke="url(#wingGradR)"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+        <defs>
+          <linearGradient id="wingGradR" x1="68" y1="6" x2="0" y2="6" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#f5d6b4" stopOpacity="0" />
+            <stop offset="65%" stopColor="#ffc8da" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#f5d6b4" stopOpacity="0.95" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  )
 }
 
 export default function App() {
@@ -173,6 +230,10 @@ export default function App() {
 
   const activeLangIndex = pinnedLang !== null ? pinnedLang : stage.langIndex
   const activeLang = activeLangIndex >= 0 ? languages[activeLangIndex] : null
+  const isIntro = pinnedLang === null && (stage.kind === 'intro-hero' || stage.kind === 'intro-count')
+  const isFinale = pinnedLang === null && stage.kind === 'finale'
+  const showCrownTitle = pinnedLang !== null || (!isIntro && !isFinale)
+
   const displayCounter =
     pinnedLang !== null
       ? `${padIndex(pinnedLang + 1)} / ${TOTAL_LANGS}`
@@ -208,13 +269,14 @@ export default function App() {
         )}
       </Canvas>
 
-      {/* Subtle atmospheric top & bottom framing */}
+      {/* Atmospheric top & bottom vignette scrims */}
       <div className="ambient-scrim" aria-hidden="true" />
 
       {/* Velvet initial loader */}
       <div className={`loading-veil ${data ? 'is-loaded' : ''}`} aria-hidden={Boolean(data)}>
         <div className="loader-bloom">
           <span className="loader-ring" />
+          <span className="loader-ring is-delayed" />
           <span className="loader-core" />
         </div>
         <div className="loader-label">Weaving 101 Languages…</div>
@@ -222,24 +284,17 @@ export default function App() {
 
       {data && (
         <>
-          {/* Top Editorial Bar */}
+          {/* Top Bar: Status Pill + Controls */}
           <header className="hud-top">
-            <div className="brand-crest">
+            <div className="phase-pill" title="Current bloom stage">
               <span className={`gem-dot ${stage.free ? 'is-bloomed' : ''}`} aria-hidden="true" />
-              <div className="brand-copy">
-                <span className="brand-eyebrow">FOR KRISHMA</span>
-                <span className="brand-title">101 Languages of Sorry</span>
-              </div>
+              <span className="phase-name">{pinnedLang !== null ? 'Pinned Phrase' : stage.phase}</span>
+              <span className="phase-sep" aria-hidden="true">·</span>
+              <span className="phase-count">{displayCounter}</span>
             </div>
 
-            <div className="hud-right">
-              <div className="phase-pill" title="Current bloom stage">
-                <span className="phase-name">{pinnedLang !== null ? 'Pinned Phrase' : stage.phase}</span>
-                <span className="phase-sep" aria-hidden="true">·</span>
-                <span className="phase-count">{displayCounter}</span>
-              </div>
-
-              {!cleanHud && (
+            {!cleanHud && (
+              <div className="hud-right">
                 <div className="control-cluster" role="toolbar" aria-label="Playback and language controls">
                   <button
                     type="button"
@@ -308,14 +363,64 @@ export default function App() {
                     <span className="pill-btn-label">Languages</span>
                   </button>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </header>
 
-          {/* Lower-Third Caption Sanctuary */}
+          {/* Persistent Regal Crown Title (shines above the flower throughout the 101-language bloom) */}
+          <div className={`crown-stage ${showCrownTitle ? 'is-visible' : ''}`} aria-hidden={!showCrownTitle}>
+            <div className="crown-eyebrow">
+              <span className="crown-star">✦</span>
+              <span>{`IN ${TOTAL_LANGS} LANGUAGES`}</span>
+              <span className="crown-star">✦</span>
+            </div>
+            <div className="crown-title">
+              <span className="title-roman">Sorry</span>
+              <span className="title-italic-foil">Krishma</span>
+            </div>
+          </div>
+
+          {/* Grand Centerpiece Intro Title Showcase (0.0s – 4.45s) */}
+          {isIntro && (
+            <section className="intro-theatre" aria-live="polite">
+              <div className="hero-aura" aria-hidden="true" />
+              <div className="sparkle-field" aria-hidden="true">
+                <span className="glint g-1">✦</span>
+                <span className="glint g-2">✧</span>
+                <span className="glint g-3">✦</span>
+              </div>
+
+              <FiligreeEyebrow
+                text={stage.kind === 'intro-count' ? 'EVERY TONGUE · EVERY SCRIPT' : 'A TYPOGRAPHIC BLOOM FOR YOU'}
+              />
+
+              <h1 className="grand-title">
+                <AnimatedWord text="Sorry" className="title-roman" baseDelay={0.04} />
+                <span className="anim-word title-italic-foil is-word-bloom" style={{ '--wd': '0.26s' }}>
+                  Krishma
+                </span>
+              </h1>
+
+              {stage.kind === 'intro-count' ? (
+                <div className="intro-count-banner" key="count-banner">
+                  <div className="count-ribbon">
+                    <span className="count-badge">{`In ${TOTAL_LANGS} Languages`}</span>
+                  </div>
+                  <p className="hero-subline">23,000 whispered apologies rising from darkness into bloom</p>
+                </div>
+              ) : (
+                <p className="hero-subline is-intro-sub" key="intro-sub">
+                  Every petal woven solely from words of forgiveness
+                </p>
+              )}
+            </section>
+          )}
+
+          {/* Lower-Third Caption & Finale Sanctuary */}
           <main className="stage-lower">
             {pinnedLang !== null && activeLang ? (
               <div className="apology-card is-hero" key={`pinned-${pinnedLang}`}>
+                <div className="card-shimmer-rim" aria-hidden="true" />
                 <div className="apology-meta">
                   <span className="apology-index">{padIndex(pinnedLang + 1)} / {TOTAL_LANGS}</span>
                   <span className="apology-dot" aria-hidden="true">·</span>
@@ -330,47 +435,28 @@ export default function App() {
                   </button>
                 </div>
                 <div
-                  className="apology-phrase"
+                  className="apology-phrase is-slow"
                   dir={activeLang.rtl ? 'rtl' : 'ltr'}
                   style={{ fontFamily: data.stacks[activeLang.font] }}
                 >
                   {activeLang.text}
                 </div>
               </div>
-            ) : stage.kind === 'intro-hero' ? (
-              <div className="editorial-hero" key="intro-hero">
-                <div className="ornament-eyebrow">
-                  <span className="ornament-line" />
-                  <span className="ornament-star">✦</span>
-                  <span className="eyebrow-copy">A TYPOGRAPHIC BLOOM FOR YOU</span>
-                  <span className="ornament-star">✦</span>
-                  <span className="ornament-line" />
+            ) : isFinale ? (
+              <div className="editorial-finale" key="finale">
+                <div className="hero-aura is-finale-aura" aria-hidden="true" />
+                <div className="sparkle-field" aria-hidden="true">
+                  <span className="glint g-1">✦</span>
+                  <span className="glint g-2">✧</span>
+                  <span className="glint g-3">✦</span>
                 </div>
-                <h1 className="hero-heading">Sorry Krishma</h1>
-                <p className="hero-subline">Every petal woven from words of forgiveness</p>
-              </div>
-            ) : stage.kind === 'intro-count' ? (
-              <div className="editorial-hero" key="intro-count">
-                <div className="ornament-eyebrow">
-                  <span className="ornament-line" />
-                  <span className="ornament-star">✦</span>
-                  <span className="eyebrow-copy">EVERY TONGUE · EVERY SCRIPT</span>
-                  <span className="ornament-star">✦</span>
-                  <span className="ornament-line" />
-                </div>
-                <h2 className="hero-heading">{`In ${TOTAL_LANGS} languages`}</h2>
-                <p className="hero-subline">23,000 whispered apologies rising into bloom</p>
-              </div>
-            ) : stage.kind === 'finale' ? (
-              <div className="editorial-hero is-finale" key="finale">
-                <div className="ornament-eyebrow">
-                  <span className="ornament-line" />
-                  <span className="ornament-star">✦</span>
-                  <span className="eyebrow-copy">{`${TOTAL_LANGS} / ${TOTAL_LANGS} · IN FULL BLOOM`}</span>
-                  <span className="ornament-star">✦</span>
-                  <span className="ornament-line" />
-                </div>
-                <h2 className="hero-heading">Sorry Krishma</h2>
+                <FiligreeEyebrow text={`${TOTAL_LANGS} / ${TOTAL_LANGS} · IN FULL BLOOM`} />
+                <h2 className="grand-title is-finale-title">
+                  <AnimatedWord text="Sorry" className="title-roman" baseDelay={0.02} />
+                  <span className="anim-word title-italic-foil is-word-bloom" style={{ '--wd': '0.22s' }}>
+                    Krishma
+                  </span>
+                </h2>
                 <p className="hero-subline hero-subline-finale">
                   <span
                     className="finale-native"
@@ -378,13 +464,15 @@ export default function App() {
                   >
                     {languages[0].text}
                   </span>
-                  <span className="finale-divider" aria-hidden="true">·</span>
+                  <span className="finale-divider" aria-hidden="true">✦</span>
                   <span>{`Across all ${TOTAL_LANGS} languages`}</span>
                 </p>
               </div>
             ) : (
+              !isIntro &&
               activeLang && (
                 <div className={`apology-card ${stage.heroLang ? 'is-hero' : ''}`}>
+                  <div className="card-shimmer-rim" aria-hidden="true" />
                   <div className="apology-meta">
                     <span className="apology-index">
                       {padIndex(stage.langIndex + 1)} / {TOTAL_LANGS}
