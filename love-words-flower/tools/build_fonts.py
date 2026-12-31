@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
 OUT = os.path.join(ROOT, "src", "fonts")
 os.makedirs(OUT, exist_ok=True)
-for f in glob.glob(os.path.join(OUT, "*")):
+for f in glob.glob(os.path.join(OUT, "lw-*.woff2")):
     os.remove(f)
 
 PKG = {
@@ -46,7 +46,7 @@ def cmap(path):
 
 
 phrases = json.load(open(os.path.join(ROOT, "src", "utils", "languageData.json"), encoding="utf-8"))
-need = {}
+need = {"latin": set(range(0x20, 0x7F))}
 for p in phrases:
     need.setdefault(p["font"], set()).update(ord(c) for c in p["text"])
 

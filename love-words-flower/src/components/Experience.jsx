@@ -1,7 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
-import * as THREE from 'three'
 import TypographyFlower from './TypographyFlower'
 import ReflectiveFloor from './ReflectiveFloor'
 import ParticleSystem from './ParticleSystem'
@@ -20,8 +19,11 @@ function Lighting() {
   )
 }
 
-export default function Experience({ atlas, flower, playId, onPhrase, captionCount }) {
+export default function Experience({ atlas, flower, playId, paused, onTimeline, onTick }) {
   const [free, setFree] = useState(false)
+  const freeRef = useRef(false)
+  const tlRef = useRef(null)
+
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 }, uGrow: { value: 0 }, uAssemble: { value: 0 }, uBudScale: { value: 0.16 },
@@ -34,31 +36,58 @@ export default function Experience({ atlas, flower, playId, onPhrase, captionCou
   const cam = useMemo(() => ({}), [])
 
   useLayoutEffect(() => {
+    freeRef.current = false
     setFree(false)
-    const tl = createGrowthTimeline(uniforms, cam, { onComplete: () => setFree(true) })
-    const openingDuration = 1.5
-    const openingCount = 4
-    const remaining = captionCount - openingCount
-    onPhrase(0)
-    for (let i = 1; i < openingCount; i++) {
-      tl.call(onPhrase, [i], i * openingDuration)
-    }
-    const start = openingCount * openingDuration
-    for (let i = 0; i <= remaining; i++) {
-      tl.call(onPhrase, [i + openingCount], start + i * (DURATION - start) / remaining)
-    }
+    const tl = createGrowthTimeline(uniforms, cam, {
+      onComplete: () => {
+        freeRef.current = true
+        setFree(true)
+      },
+    })
+    tlRef.current = tl
+    onTimeline?.(tl)
+
     // dev helpers: ?seek=12 jumps into the growth, &pause freezes it there
     const q = new URLSearchParams(window.location.search)
     const seek = Number(q.get('seek'))
     if (seek && playId === 0) {
       tl.seek(seek, false)
-      if (q.has('pause')) tl.pause()
+      if (seek >= DURATION - 0.02) {
+        freeRef.current = true
+        setFree(true)
+      }
     }
-    return () => tl.kill()
-  }, [uniforms, cam, playId, captionCount, onPhrase])
+    if ((q.has('pause') && playId === 0) || paused) {
+      tl.pause()
+    }
+
+    onTick?.(tl.time(), freeRef.current)
+
+    return () => {
+      onTimeline?.(null)
+      tlRef.current = null
+      tl.kill()
+    }
+  }, [uniforms, cam, playId, onTimeline, onTick])
+
+  useEffect(() => {
+    const tl = tlRef.current
+    if (!tl) return
+    if (paused) tl.pause()
+    else if (tl.progress() < 1) tl.play()
+  }, [paused])
 
   useFrame((_, dt) => {
     uniforms.uTime.value += Math.min(dt, 0.05)
+    const tl = tlRef.current
+    if (!tl) return
+    const t = tl.time()
+    const atEnd = t >= DURATION - 0.02
+    if (atEnd !== freeRef.current) {
+      freeRef.current = atEnd
+      setFree(atEnd)
+    }
+    onTick?.(t, atEnd)
   })
 
   return (
