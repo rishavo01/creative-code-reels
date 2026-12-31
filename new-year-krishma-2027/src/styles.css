@@ -1,0 +1,727 @@
+/* Hallmark · theme: custom · genre: atmospheric · shape: interactive 3D stage
+ * idea: "A midnight Kathmandu timepiece that erupts into 2027 fireworks and seeds a rose-gold particle flower for Krishma"
+ * vibe: "midnight sapphire, champagne gold, quiet celestial warmth"
+ * posture: dark · axes: dark/roman-serif/warm · contrast: pass · v2.0.0 */
+/* critique: full-viewport WebGL 3D narrative experience; tokens govern all surfaces, type, focus, and reduced-motion states */
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("./fonts/cormorant-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("./fonts/cormorant-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("./fonts/cormorant-500i.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("./fonts/jakarta-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("./fonts/jakarta-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("./fonts/jakarta-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --color-midnight: oklch(0.14 0.032 256);
+  --color-midnight-deep: oklch(0.11 0.028 258);
+  --color-surface-glass: oklch(0.17 0.034 256 / 0.64);
+  --color-surface-card: oklch(0.16 0.032 255 / 0.76);
+  --color-surface-pill: oklch(0.20 0.035 255 / 0.56);
+  --color-surface-pill-hover: oklch(0.26 0.042 252 / 0.72);
+
+  --color-ink-ivory: oklch(0.96 0.018 78);
+  --color-ink-soft: oklch(0.87 0.025 75);
+  --color-ink-muted: oklch(0.76 0.026 250);
+  --color-ink-dark: oklch(0.16 0.030 256);
+
+  --color-champagne: oklch(0.87 0.082 82);
+  --color-champagne-bright: oklch(0.93 0.062 84);
+  --color-rose-gold: oklch(0.79 0.088 32);
+  --color-rose-gold-soft: oklch(0.85 0.064 38);
+
+  --color-border-subtle: oklch(0.86 0.062 76 / 0.18);
+  --color-border-strong: oklch(0.87 0.082 80 / 0.42);
+  --color-focus: oklch(0.89 0.085 82);
+
+  --color-scrim-top: oklch(0.10 0.026 258 / 0.66);
+  --color-scrim-bottom: oklch(0.09 0.025 258 / 0.80);
+  --color-scrim-clear: oklch(0.10 0.026 258 / 0);
+  --color-shadow-deep: oklch(0.05 0.015 258 / 0.62);
+  --color-glow-gold: oklch(0.86 0.095 80 / 0.34);
+  --color-glow-rose: oklch(0.78 0.095 30 / 0.28);
+  --color-rail: oklch(0.86 0.04 80 / 0.14);
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: clip;
+  overflow-y: clip;
+  background-color: var(--color-midnight-deep);
+  color: var(--color-ink-ivory);
+  font-family: var(--font-body);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root,
+.ny-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: clip;
+  user-select: none;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+button {
+  font-family: var(--font-body);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Atmospheric Scrim ---------- */
+.ny-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, var(--color-scrim-top) 0%, var(--color-scrim-clear) 20%),
+    linear-gradient(0deg, var(--color-scrim-bottom) 0%, var(--color-scrim-clear) 36%);
+}
+
+/* ---------- Velvet Loader ---------- */
+.ny-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  background: radial-gradient(circle at 50% 45%, var(--color-midnight) 0%, var(--color-midnight-deep) 75%);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.7s;
+}
+
+.ny-loader.is-ready {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ny-loader-orb {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+
+.ny-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  animation: nyPulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ny-loader-star {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-champagne-bright);
+  box-shadow: 0 0 20px var(--color-champagne);
+}
+
+.ny-loader-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+@keyframes nyPulse {
+  0% { transform: scale(0.6); opacity: 0.95; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* ---------- Top Bar ---------- */
+.ny-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: max(0.95rem, env(safe-area-inset-top)) clamp(1rem, 3.5vw, 2rem) 0;
+  pointer-events: none;
+}
+
+.ny-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.44rem 0.95rem;
+  border-radius: 999px;
+  background-color: var(--color-surface-pill);
+  border: 1px solid var(--color-border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-ink-soft);
+}
+
+.ny-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+
+.ny-icon-pill,
+.ny-ghost-pill {
+  appearance: none;
+  height: 38px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-pill);
+  color: var(--color-ink-ivory);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ny-icon-pill:hover,
+.ny-ghost-pill:hover {
+  background-color: var(--color-surface-pill-hover);
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+}
+
+.ny-icon-pill:active,
+.ny-ghost-pill:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ---------- Acts 1–3: Prelude & Live Nepal Countdown ---------- */
+.ny-prelude {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding:
+    calc(max(1rem, env(safe-area-inset-top)) + 3.5rem)
+    clamp(1.1rem, 4vw, 2rem)
+    calc(max(1.6rem, env(safe-area-inset-bottom)) + 3vh);
+  pointer-events: none;
+}
+
+.ny-prelude-inner {
+  width: 100%;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.15rem;
+  pointer-events: auto;
+}
+
+.ny-surprise-title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  font-size: clamp(2.15rem, 6.2vw, 3.45rem);
+  line-height: 1.12;
+  color: var(--color-ink-ivory);
+  text-shadow: 0 4px 28px var(--color-shadow-deep), 0 0 28px var(--color-glow-gold);
+  animation: nyRiseIn 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nyRiseIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ny-ready-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  animation: nyRiseIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.ny-prelude-sub {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+.ny-countdown-panel {
+  width: 100%;
+  padding: 1.15rem 1.25rem 1.05rem;
+  border-radius: 24px;
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: 0 20px 52px var(--color-shadow-deep), 0 0 36px var(--color-glow-gold);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ny-countdown-panel.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ny-countdown-caption {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+}
+
+.ny-timer-grid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.55rem, 2.5vw, 1.05rem);
+}
+
+.ny-timer-grid.is-final-ten .ny-time-digits {
+  color: var(--color-champagne-bright);
+  animation: nyBeat 1s ease-in-out infinite;
+}
+
+@keyframes nyBeat {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+}
+
+.ny-time-cell {
+  min-width: clamp(4.2rem, 18vw, 5.4rem);
+  padding: 0.55rem 0.65rem;
+  border-radius: 16px;
+  background-color: var(--color-surface-glass);
+  border: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+}
+
+.ny-time-digits {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  line-height: 1;
+  color: var(--color-champagne);
+}
+
+.ny-time-unit {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+}
+
+.ny-time-colon {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--color-rose-gold-soft);
+  transform: translateY(-0.35rem);
+}
+
+.ny-preview-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--color-champagne);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.18s ease;
+}
+
+.ny-preview-link:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+/* ---------- Buttons ---------- */
+.ny-primary-btn {
+  appearance: none;
+  min-height: 46px;
+  padding: 0 1.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: linear-gradient(135deg, var(--color-champagne-bright) 0%, var(--color-champagne) 52%, var(--color-rose-gold) 100%);
+  color: var(--color-ink-dark);
+  box-shadow: 0 10px 28px var(--color-glow-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.ny-primary-btn.is-compact {
+  min-height: 40px;
+  padding: 0 1.1rem;
+  font-size: 0.86rem;
+}
+
+.ny-primary-btn:hover {
+  transform: translateY(-1.5px);
+}
+
+.ny-primary-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.ny-secondary-btn {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-pill);
+  color: var(--color-ink-ivory);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ny-secondary-btn:hover {
+  background-color: var(--color-surface-pill-hover);
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+}
+
+.ny-secondary-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ---------- Acts 4 & 5 Subtle Narrative Whispers ---------- */
+.ny-stage-whisper {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(max(1.4rem, env(safe-area-inset-bottom)) + 1.2rem);
+  z-index: 9;
+  display: flex;
+  justify-content: center;
+  padding: 0 1.5rem;
+  pointer-events: none;
+  animation: nyRiseIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ny-whisper-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.18rem, 3.2vw, 1.52rem);
+  color: var(--color-champagne-bright);
+  text-shadow: 0 3px 18px var(--color-shadow-deep);
+}
+
+/* ---------- Act 6 & 7: "Happy New Year, Krishma!" Crown ---------- */
+.ny-greeting-crown {
+  position: absolute;
+  top: calc(max(0.95rem, env(safe-area-inset-top)) + 3.05rem);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 1.25rem;
+  pointer-events: none;
+  animation: nyRiseIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ny-ornament-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.35rem;
+  color: var(--color-champagne);
+}
+
+.ny-rule-wing {
+  width: clamp(28px, 6vw, 56px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-scrim-clear), var(--color-champagne), var(--color-scrim-clear));
+}
+
+.ny-star-mark {
+  color: var(--color-champagne);
+}
+
+.ny-newyear-heading {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  font-size: clamp(2.15rem, 6.2vw, 3.75rem);
+  line-height: 1.08;
+  color: var(--color-champagne-bright);
+  text-shadow:
+    0 4px 26px var(--color-shadow-deep),
+    0 0 32px var(--color-glow-rose);
+}
+
+/* ---------- Act 7: Personal Message Letter Card ---------- */
+.ny-letter-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 0.65rem);
+  z-index: 11;
+  display: flex;
+  justify-content: center;
+  padding: 0 clamp(0.9rem, 3.5vw, 1.75rem);
+  pointer-events: none;
+}
+
+.ny-letter-card {
+  width: 100%;
+  max-width: 34rem;
+  padding: clamp(1.05rem, 2.8vw, 1.45rem) clamp(1.15rem, 3.5vw, 1.75rem);
+  border-radius: 24px;
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border-strong);
+  box-shadow:
+    0 22px 56px var(--color-shadow-deep),
+    0 0 42px var(--color-glow-rose);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  pointer-events: auto;
+  animation: nyRiseIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ny-letter-body {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  font-size: clamp(1.16rem, 2.8vw, 1.42rem);
+  line-height: 1.48;
+  color: var(--color-ink-ivory);
+}
+
+.ny-letter-footer {
+  margin-top: 0.95rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ny-signature {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.22rem, 2.8vw, 1.46rem);
+  color: var(--color-champagne);
+}
+
+.ny-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ny-minimized-bar {
+  width: 100%;
+  max-width: 34rem;
+  padding: 0.65rem 0.85rem 0.65rem 1.15rem;
+  border-radius: 999px;
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  pointer-events: auto;
+  animation: nyRiseIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ny-orbit-tip {
+  font-size: 0.85rem;
+  color: var(--color-ink-soft);
+}
+
+/* ---------- Progress Filament ---------- */
+.ny-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 14;
+  background-color: var(--color-rail);
+  pointer-events: none;
+}
+
+.ny-progress-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--color-rose-gold), var(--color-champagne-bright));
+}
+
+/* ---------- Mobile Responsive Tuning (iPhone & Android) ---------- */
+@media (max-width: 640px) {
+  .ny-badge {
+    font-size: 0.76rem;
+    padding: 0.38rem 0.78rem;
+  }
+
+  .ny-icon-pill,
+  .ny-ghost-pill {
+    height: 34px;
+    padding: 0 0.78rem;
+    font-size: 0.78rem;
+  }
+
+  .ny-greeting-crown {
+    top: calc(max(0.85rem, env(safe-area-inset-top)) + 2.75rem);
+  }
+
+  .ny-letter-card {
+    padding: 0.95rem 1.1rem;
+    border-radius: 20px;
+  }
+
+  .ny-letter-footer {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+  }
+
+  .ny-minimized-bar {
+    border-radius: 20px;
+    justify-content: center;
+    text-align: center;
+    padding: 0.7rem 0.85rem;
+  }
+}
+
+/* ---------- Reduced Motion Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
